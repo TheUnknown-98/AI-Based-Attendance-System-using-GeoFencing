@@ -1,0 +1,159 @@
+import { useState } from 'react'
+import axios from 'axios'
+import { useNavigate } from 'react-router-dom'
+import { useTheme } from '../ThemeContext'
+
+export default function Login() {
+  const { theme } = useTheme()
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
+
+  async function handleLogin() {
+    setLoading(true)
+    setError('')
+    try {
+      const form = new FormData()
+      form.append('username', username)
+      form.append('password', password)
+      const res = await axios.post('/api/auth/login', form)
+      localStorage.setItem('token', res.data.access_token)
+      localStorage.setItem('is_hod', res.data.is_hod ? 'true' : 'false')
+      localStorage.setItem('teacher_name', res.data.teacher_name)
+      if (res.data.is_hod) {
+        navigate('/hod')
+      } else {
+        navigate('/dashboard')
+      }
+    } catch {
+      setError('Invalid username or password.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: theme.bg,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: 'Segoe UI, sans-serif', padding: '20px',
+      transition: 'background 0.4s ease',
+    }}>
+      <div style={{
+        background: theme.card,
+        backdropFilter: 'blur(20px)',
+        borderRadius: '20px',
+        padding: '48px 40px',
+        width: '100%', maxWidth: '420px',
+        boxShadow: '0 25px 50px rgba(0,0,0,0.3)',
+        border: `1px solid ${theme.border}`,
+        transition: 'background 0.4s ease',
+      }}>
+
+        {/* Logo */}
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+          <div style={{
+            width: '72px', height: '72px', borderRadius: '18px',
+            overflow: 'hidden', margin: '0 auto 16px',
+            boxShadow: '0 0 24px rgba(37,99,235,0.3)',
+            border: `1px solid ${theme.border}`,
+          }}>
+            <img src="/kalsekar_logo.png" alt="Kalsekar"
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          </div>
+          <h1 style={{
+            margin: 0, fontSize: '22px', fontWeight: '800',
+            color: theme.text, letterSpacing: '-0.5px'
+          }}>
+            Kalsekar Attendance
+          </h1>
+          <p style={{ margin: '6px 0 0', color: theme.textMuted, fontSize: '14px' }}>
+            Sign in to your dashboard
+          </p>
+        </div>
+
+        {/* Username */}
+        <div style={{ marginBottom: '16px' }}>
+          <label style={{
+            display: 'block', fontSize: '12px', fontWeight: '600',
+            color: theme.textMuted, marginBottom: '8px',
+            textTransform: 'uppercase', letterSpacing: '0.8px'
+          }}>Username</label>
+          <input
+            type="text"
+            value={username}
+            onChange={e => setUsername(e.target.value)}
+            placeholder="teacher@kalsekar.edu"
+            style={{
+              width: '100%', padding: '12px 16px',
+              background: theme.input, border: `1px solid ${theme.inputBorder}`,
+              borderRadius: '10px', fontSize: '14px', outline: 'none',
+              boxSizing: 'border-box', color: theme.text,
+              transition: 'all 0.2s ease',
+            }}
+            onFocus={e => e.target.style.border = '1px solid rgba(59,130,246,0.5)'}
+            onBlur={e => e.target.style.border = `1px solid ${theme.inputBorder}`}
+          />
+        </div>
+
+        {/* Password */}
+        <div style={{ marginBottom: '28px' }}>
+          <label style={{
+            display: 'block', fontSize: '12px', fontWeight: '600',
+            color: theme.textMuted, marginBottom: '8px',
+            textTransform: 'uppercase', letterSpacing: '0.8px'
+          }}>Password</label>
+          <input
+            type="password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            placeholder="••••••••"
+            onKeyDown={e => e.key === 'Enter' && handleLogin()}
+            style={{
+              width: '100%', padding: '12px 16px',
+              background: theme.input, border: `1px solid ${theme.inputBorder}`,
+              borderRadius: '10px', fontSize: '14px', outline: 'none',
+              boxSizing: 'border-box', color: theme.text,
+              transition: 'all 0.2s ease',
+            }}
+            onFocus={e => e.target.style.border = '1px solid rgba(59,130,246,0.5)'}
+            onBlur={e => e.target.style.border = `1px solid ${theme.inputBorder}`}
+          />
+        </div>
+
+        {error && (
+          <div style={{
+            background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)',
+            borderRadius: '10px', padding: '12px 16px',
+            color: '#FCA5A5', fontSize: '13px', marginBottom: '20px'
+          }}>{error}</div>
+        )}
+
+        <button
+          onClick={handleLogin}
+          disabled={loading}
+          style={{
+            width: '100%', padding: '14px',
+            background: loading ? 'rgba(59,130,246,0.3)' : 'linear-gradient(135deg, #2563EB, #7C3AED)',
+            border: 'none', borderRadius: '12px', color: '#fff',
+            fontSize: '15px', fontWeight: '700',
+            cursor: loading ? 'not-allowed' : 'pointer',
+            boxShadow: loading ? 'none' : '0 0 24px rgba(37,99,235,0.35)',
+            transition: 'all 0.2s ease',
+          }}
+          onMouseEnter={e => { if (!loading) e.currentTarget.style.boxShadow = '0 0 36px rgba(37,99,235,0.55)' }}
+          onMouseLeave={e => { if (!loading) e.currentTarget.style.boxShadow = '0 0 24px rgba(37,99,235,0.35)' }}
+        >
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
+
+        <div style={{ textAlign: 'center', marginTop: '20px', fontSize: '12px', color: theme.textFaint }}>
+          A.R. Kalsekar Polytechnic, New Panvel
+        </div>
+      </div>
+    </div>
+  )
+}

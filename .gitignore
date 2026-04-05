@@ -1,0 +1,30 @@
+# Kalsekar Attendance System — .gitignore
+
+# Environment (contains passwords and secret keys — NEVER commit)
+.env
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Alembic
+migrations/versions/__pycache__/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
